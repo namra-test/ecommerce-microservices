@@ -17,7 +17,7 @@ pipeline {
                 echo 'Running app Test cases...'
 
                 sh '''
-                    python -m compileall \
+                    python3 -m compileall \
                         services/user-service/app \
                         services/product-service/app
                 '''
