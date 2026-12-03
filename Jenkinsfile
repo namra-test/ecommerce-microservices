@@ -16,6 +16,14 @@ pipeline {
             }
         }
 
+        stage("Check container") {
+            steps {
+                sh '''
+                docekr ps
+                '''
+            }
+        }
+
         stage("Build Image") {
             steps {
                 sh '''
@@ -47,7 +55,7 @@ pipeline {
                 # waiting for service up
                 sleep 10
 
-                crul -f http://localhost:8001/health
+                curl -f http://localhost:8001/health
                 '''
             }
         }
