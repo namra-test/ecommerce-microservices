@@ -19,7 +19,7 @@ pipeline {
         stage("Check container") {
             steps {
                 sh '''
-                docekr ps
+                docker ps
                 '''
             }
         }
