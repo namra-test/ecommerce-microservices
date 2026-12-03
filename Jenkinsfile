@@ -53,7 +53,7 @@ pipeline {
                                         --name ${CONTAINER_NAME} \\
                                         -p 8001:8001 \\
                                         -v ${LOG_PATH}:/app/logs \\
-                                        ${IMAGE_NAME}:${IMAGE_TAG}
+                                        ${IMAGE_NAME}:${CONTAINER_NAME}
                                         # if want to clean up do this
                                         # rm -f /home/namra_jariwala/deploy/images/${IMAGE_TAR}
                                     """
