@@ -30,7 +30,7 @@ pipeline {
                 sh '''
                 [ -d "/home/jenkins/tmp-container/" ] && echo "repo found" || mkdir /home/jenkins/tmp-container
                 docker build -t ${IMAGE_NAME}:${CONTAINER_NAME} ./services/user-service
-                docker save -o ${IMAGE_TAR} ${IMAGE_NAME}:${IMAGE_TAG}
+                docker save -o ${IMAGE_TAR} ${IMAGE_NAME}:${CONTAINER_NAME}
                 '''
             }
         }
