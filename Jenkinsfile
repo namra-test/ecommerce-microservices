@@ -39,7 +39,7 @@ pipeline {
                 sshPublish(
                     publishers: [
                         sshPublisherDesc(
-                            configName: 'prod-server',
+                            configName: 'namra-server',
                             transfer: [
                                 sshTransfer(
                                     sourceFiles: "${IMAGE_TAR}",
