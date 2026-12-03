@@ -6,6 +6,7 @@ pipeline {
         IMAGE_NAME = "namra-ecomm-user-service"
         CONTAINER_NAME = "user_service"
         LOG_PATH = "/home/namra_jariwala/container-logs"
+        IMAGE_TAR = "/home/namra_jariwala/container-logs/user-service-image.tar"
     }
 
     stages {
@@ -24,28 +25,50 @@ pipeline {
             }
         }
 
-        stage("Build Image") {
+        stage("Build n Export Image") {
             steps {
                 sh '''
-                docker build \
-                -t ${IMAGE_NAME}:${CONTAINER_NAME} \
-                ./services/user-service
+                docker build -t ${IMAGE_NAME}:${CONTAINER_NAME} ./services/user-service
+                docker save -o ${IMAGE_TAR} ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
             }
         }
 
         stage("Deploy") {
             steps {
-                sh '''
-                docker stop ${CONTAINER_NAME} || true
-                docker rm ${CONTAINER_NAME} || true
-
-                docker run -d \
-                --name ${CONTAINER_NAME} \
-                -p 8001:8001 \
-                -v ${LOG_PATH}:/app/logs \
-                ${IMAGE_NAME}:${CONTAINER_NAME}
-                '''
+                sshPublish(
+                    publishers: [
+                        sshPublisherDesc(
+                            configName: 'prod-server',
+                            transfer: [
+                                sshTransfer(
+                                    sourceFiles: "${IMAGE_TAR}",
+                                    remoteDirectory: "${LOG_PATH}"
+                                    execCommand: """
+                                        docker load -i ${IMAGE_TAR}
+                                        docker stop ${CONTAINER_NAME} || true \\
+                                        docker rm ${CONTAINER_NAME} || true \\
+                                        docker run -d \
+                                        --name ${CONTAINER_NAME} \\
+                                        -p 8001:8001 \\
+                                        -v ${LOG_PATH}:/app/logs \\
+                                        ${IMAGE_NAME}:${IMAGE_TAG}
+                                        # if want to clean up do this
+                                        # rm -f /home/namra_jariwala/deploy/images/${IMAGE_TAR}
+                                    """
+                                ),
+                                // if send code
+                                sshTransfer(
+                                    sourceFiles: "services/user-service/**",
+                                    removePrefix: "services/user-service/",
+                                    removeDirectory: "deploy/user-service-code",
+                                    excludes: "**/node_modules/**, **/.git/**, **/__pycache__/**"
+                                )
+                            ],
+                            verbose: true
+                        )
+                    ]
+                )
             }
         }
 
@@ -55,6 +78,7 @@ pipeline {
                 # waiting for service up
                 sleep 10
 
+                ## remote server url
                 curl -f http://localhost:8001/health
                 '''
             }
