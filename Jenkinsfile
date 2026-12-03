@@ -41,7 +41,7 @@ pipeline {
                     publishers: [
                         sshPublisherDesc(
                             configName: 'namra-server',
-                            transfer: [
+                            transfers: [
                                 sshTransfer(
                                     sourceFiles: "${IMAGE_TAR}",
                                     remoteDirectory: "${LOG_PATH}",
@@ -62,7 +62,7 @@ pipeline {
                                 sshTransfer(
                                     sourceFiles: "services/user-service/**",
                                     removePrefix: "services/user-service/",
-                                    removeDirectory: "deploy/user-service-code",
+                                    remoteDirectory: "deploy/user-service-code",
                                     excludes: "**/node_modules/**, **/.git/**, **/__pycache__/**"
                                 )
                             ],
