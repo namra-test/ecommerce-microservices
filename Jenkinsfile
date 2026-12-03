@@ -1,33 +1,27 @@
 pipeline {
+
     agent any
 
     environment {
-        COMPOSE_PROJECT_NAME = "ecommerce"
+        IMAGE_NAME = "namra-ecomm-user-service"
+        CONTAINER_NAME = "user_service"
+        LOG_PATH = "/home/namra_jariwala/container-logs"
     }
 
     stages {
-        stage("Cehckout") {
+
+        stage("Checkout") {
             steps {
                 checkout scm
             }
         }
 
-        stage("Test") {
-            steps {
-                echo 'Running app Test cases...'
-
-                sh '''
-                    python3 -m compileall \
-                        services/user-service/app \
-                        services/product-service/app
-                '''
-            }
-        }
-
-        stage("Build User Service") {
+        stage("Build Image") {
             steps {
                 sh '''
-                    docker compose build
+                docker build \
+                -t ${IMAGE_NAME}:${CONTAINER_NAME} \
+                ./services/user-service
                 '''
             }
         }
@@ -35,33 +29,35 @@ pipeline {
         stage("Deploy") {
             steps {
                 sh '''
-                    docker compose up -d --remove-orphans
+                docekr stop ${CONTAINER_NAME} || true
+                docker rm ${CONTAINER_NAME} || true
+
+                docker run -d \
+                --name ${CONTAINER_NAME} \
+                -p 8001:8001 \
+                -v ${LOG_PATH}:/app/logs \
+                ${IMAGE_NAME}:${CONTAINER_NAME}
                 '''
             }
         }
 
-        stage("verify") {
+        stage("Helth Check") {
             steps {
                 sh '''
-                    sleep 5
+                # waiting for service up
+                sleep 10
 
-                    docker compose ps
-
-                    curl --fail http://localhost:3000/health
-
-                    curl --fail http://localhost:3000/api/users
-
-                    curl --fail http://localhost:3000/api/products
+                crul -f http://localhost:8001/health
                 '''
             }
         }
     }
     post {
         success {
-            echo "Deployment completed successfully!"
+            echo "========pipeline executed successfully ========"
         }
         failure {
-            echo "Deployment failed."
+            echo "========pipeline execution failed========"
         }
     }
 }
