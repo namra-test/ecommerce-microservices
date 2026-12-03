@@ -6,7 +6,7 @@ pipeline {
         IMAGE_NAME = "namra-ecomm-user-service"
         CONTAINER_NAME = "user_service"
         LOG_PATH = "/home/namra_jariwala/container-logs"
-        IMAGE_TAR = "/home/namra_jariwala/container-logs/user-service-image.tar"
+        IMAGE_TAR = "/home/jenkins/tmp-container/user-service-image.tar"
     }
 
     stages {
