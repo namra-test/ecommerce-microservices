@@ -43,7 +43,7 @@ pipeline {
                             transfer: [
                                 sshTransfer(
                                     sourceFiles: "${IMAGE_TAR}",
-                                    remoteDirectory: "${LOG_PATH}"
+                                    remoteDirectory: "${LOG_PATH}",
                                     execCommand: """
                                         docker load -i ${IMAGE_TAR}
                                         docker stop ${CONTAINER_NAME} || true \\
