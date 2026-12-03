@@ -37,7 +37,7 @@ pipeline {
 
         stage("Deploy") {
             steps {
-                sshPublish(
+                sshPublisher(
                     publishers: [
                         sshPublisherDesc(
                             configName: 'namra-server',
