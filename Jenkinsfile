@@ -37,7 +37,7 @@ pipeline {
         stage("Deploy") {
             steps {
                 sh '''
-                docekr stop ${CONTAINER_NAME} || true
+                docker stop ${CONTAINER_NAME} || true
                 docker rm ${CONTAINER_NAME} || true
 
                 docker run -d \
