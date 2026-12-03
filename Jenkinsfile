@@ -43,6 +43,7 @@ pipeline {
                 docker run -d \
                 --name ${CONTAINER_NAME} \
                 -p 8001:8001 \
+                -u $(id -u):$(id -g) \
                 -v ${LOG_PATH}:/app/logs \
                 ${IMAGE_NAME}:${CONTAINER_NAME}
                 '''
