@@ -4,7 +4,7 @@ from datetime import datetime
 
 app = FastAPI(title="User Service")
 
-LOG_DIR = Path("/services/app/logs")
+LOG_DIR = Path("/app/logs")
 LOG_FILE = LOG_DIR / "user-service.log"
 
 LOG_DIR.mkdir(parents=True, exist_ok=True)
